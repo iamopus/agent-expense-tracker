@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Build and test output
+dist/
+coverage/
+eval/results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+
+# Private notes
+.claude/

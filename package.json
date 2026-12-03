@@ -1,0 +1,40 @@
+{
+  "name": "agent-expense-tracker",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram agent for personal expense tracking, powered by Claude",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.ts",
+    "dev": "node --watch --env-file-if-exists=.env src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "test": "vitest run --silent=passed-only",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "eval": "node --env-file-if-exists=.env eval/run.ts",
+    "up": "docker compose up -d --build",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f bot",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose stop postgres",
+    "db:logs": "docker compose logs -f postgres",
+    "query": "docker compose exec postgres psql"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "pg": "^8.23.1",
+    "telegraf": "^4.16.3",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

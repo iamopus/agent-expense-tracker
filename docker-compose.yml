@@ -1,0 +1,40 @@
+services:
+  bot:
+    build: .
+    init: true
+    restart: unless-stopped
+    # An answer can take 90 seconds, so stopping waits for it.
+    stop_grace_period: 2m
+    env_file: .env
+    environment:
+      # Inside Docker the database has another address than in .env
+      DATABASE_URL: postgres://${POSTGRES_USER:-expenses}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-expenses}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: expense-tracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-expenses}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-expenses}
+      # Defaults for psql inside the container, used by "npm run query"
+      PGUSER: ${POSTGRES_USER:-expenses}
+      PGDATABASE: ${POSTGRES_DB:-expenses}
+    ports:
+      # 127.0.0.1, not 0.0.0.0: the database is reachable only from this machine
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # -h: while a new database is being set up, it answers only on the socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER:-expenses} -d $${POSTGRES_DB:-expenses}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:
